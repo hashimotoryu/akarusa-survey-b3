@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <title>明るさ印象調査</title>
-  <script src="jspsych/jspsych.js"></script>
-  <script src="jspsych/jspsych-html-keyboard-response.js"></script>
-  <script src="jspsych/jspsych-survey-html-form.js"></script>
-  <link href="jspsych/jspsych.css" rel="stylesheet" />
+
+  <!-- ✅ 安全なjsPsych v6.3.1 CDN（CORS許可済み） -->
+  <script src="https://cdn.jsdelivr.net/gh/jspsych/jsPsych@6.3.1/jspsych.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/jspsych/jsPsych@6.3.1/plugins/jspsych-html-keyboard-response.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/jspsych/jsPsych@6.3.1/plugins/jspsych-survey-html-form.js"></script>
+  <link href="https://cdn.jsdelivr.net/gh/jspsych/jsPsych@6.3.1/css/jspsych.css" rel="stylesheet" />
 </head>
 <body></body>
+
 <script>
 var jsPsych = initJsPsych({
   on_finish: function(){
     jsPsych.data.get().localSave('csv', 'brightness_survey_results.csv');
   }
 });
+
 var participant_info = {
   type: 'survey-html-form',
   preamble: '<h3>参加者情報</h3><p>以下の項目を入力してください。</p>',
@@ -25,6 +29,7 @@ var participant_info = {
   `,
   button_label: '次へ'
 };
+
 var instruction = {
   type: 'html-keyboard-response',
   stimulus: `
@@ -41,7 +46,9 @@ var instruction = {
   <p>スペースキーを押すと開始します。</p>`,
   choices: [' ']
 };
+
 var words = ['太陽', '青空', 'ろうそく', 'カラス', '火花'];
+
 var trials = words.map(function(word){
   return {
     type: 'html-keyboard-response',
@@ -53,6 +60,7 @@ var trials = words.map(function(word){
     }
   };
 });
+
 var ending = {
   type: 'html-keyboard-response',
   stimulus: `
@@ -61,6 +69,7 @@ var ending = {
     <p>スペースキーを押すと終了します。</p>`,
   choices: [' ']
 };
+
 jsPsych.run([participant_info, instruction].concat(trials).concat([ending]));
 </script>
 </html>
