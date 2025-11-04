@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>明るさ印象調査</title>
-  <script src="https://unpkg.com/jspsych@7.3.3/dist/index.browser.js"></script>
+  <script src="https://unpkg.com/jspsych@7.3.3/dist/index.browser.min.js"></script>
   <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.2"></script>
   <script src="https://unpkg.com/@jspsych/plugin-survey-html-form@1.1.2"></script>
   <link href="https://unpkg.com/jspsych@7.3.3/css/jspsych.css" rel="stylesheet" />
@@ -12,57 +12,58 @@
 
 <script>
 const jsPsych = new JsPsych({
-  on_finish: () => {
-    jsPsych.data.get().localSave('csv', 'brightness_survey_results.csv');
-  }
+  on_finish: () => jsPsych.data.get().localSave('csv', 'brightness_survey_results.csv')
 });
 
-const participant_info = {
+const timeline = [];
+
+timeline.push({
   type: jsPsychSurveyHtmlForm,
   preamble: '<h3>参加者情報</h3><p>以下の項目を入力してください。</p>',
   html: `
     <p>ID: <input name="ID" type="text" required></p>
     <p>性別: <input name="sex" type="text" required></p>
-    <p>年齢: <input name="age" type="number" required></p>
-  `,
+    <p>年齢: <input name="age" type="number" required></p>`,
   button_label: '次へ'
-};
+});
 
-const instruction = {
+timeline.push({
   type: jsPsychHtmlKeyboardResponse,
   stimulus: `
-  <p>以下の単語から感じる「明るさ」「暗さ」を、a〜g のいずれかで答えてください。</p>
-  <p>
-    a: とても暗い<br>
-    b: まあまあ暗い<br>
-    c: どちらかというと暗い<br>
-    d: 明るくも暗くもない<br>
-    e: まあまあ明るい<br>
-    f: どちらかというと明るい<br>
-    g: とても明るい
-  </p>
-  <p>スペースキーを押すと開始します。</p>`,
+    <p>以下の単語から感じる「明るさ」「暗さ」を、a〜g のいずれかで答えてください。</p>
+    <p>
+      a: とても暗い<br>
+      b: まあまあ暗い<br>
+      c: どちらかというと暗い<br>
+      d: 明るくも暗くもない<br>
+      e: まあまあ明るい<br>
+      f: どちらかというと明るい<br>
+      g: とても明るい
+    </p>
+    <p>スペースキーを押すと開始します。</p>`,
   choices: [' ']
-};
+});
 
 const words = ['太陽', '青空', 'ろうそく', 'カラス', '火花'];
 
-const trials = words.map(word => ({
-  type: jsPsychHtmlKeyboardResponse,
-  stimulus: `<h2>${word}</h2><p>a〜g のキーで答えてください。</p>`,
-  choices: ['a','b','c','d','e','f','g'],
-  data: { word }
-}));
+for (let w of words) {
+  timeline.push({
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: `<h2>${w}</h2><p>a〜g のキーで答えてください。</p>`,
+    choices: ['a','b','c','d','e','f','g'],
+    data: { word: w }
+  });
+}
 
-const ending = {
+timeline.push({
   type: jsPsychHtmlKeyboardResponse,
   stimulus: `
     <p>調査は以上です。ご協力ありがとうございました。</p>
     <p>データが自動的にダウンロードされます。</p>
     <p>スペースキーを押すと終了します。</p>`,
   choices: [' ']
-};
+});
 
-jsPsych.run([participant_info, instruction, ...trials, ending]);
+jsPsych.run(timeline);
 </script>
 </html>
